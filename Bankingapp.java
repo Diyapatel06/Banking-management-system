@@ -1,5 +1,35 @@
 import java.util.*;   
 
+class InvalidEmailException extends Exception{
+    public invalidEmailException(String message){
+        super(message);
+    }
+}
+
+class InvalidAmountException extends Exception{
+    public InvalidAmountException(String message){
+        super(message);
+    }
+}
+
+class InvalidAccountNumberException extends Exception{
+    public InvalidAccountNumberException(String message){
+        super(message);
+    }
+}
+
+class InvalidNameException extends Exception{
+    public InvalidNameException(String message){
+        super(message);
+    }
+}
+
+class InvalidBalanceException extends Exception{
+    public InvalidBalanceException(String message){
+        super(message);
+    }
+}
+
 interface LoanService{
     void applyLoan(double amount);
 }
@@ -10,7 +40,21 @@ abstract class BankAccount{
     protected double balance;
     private String email;
 
-    public BankAccount(int accountNumber, String holdername,double balance,String email){
+    public BankAccount(int accountNumber, String holdername,double balance,String email) 
+    throws InvalidAccountNumberException,InvalidNameException,InvalidBalanceException,InvalidEmailException
+    if(accountNumber<=0){
+        throw new InvalidAccountNumberException("Account number must be positive");
+    }
+    if(holdername.isEmpty()){
+        throw new InvalidNameException("Account holder name cannot be empty");
+    }
+    if(balance<=0){
+        throw new InvalidBalanceException("Balance cannot be negative");
+    }
+    if(!email.matches("^[a-zA-Z0-9+_.-]@[a-zA-Z0-9.-]+$")){
+        throw new InvalidEmailException("Invalid Email format")
+    }
+        {
         this.accountNumber=accountNumber;
         this.holdername=holdername;
         this.balance=balance;
@@ -19,13 +63,18 @@ abstract class BankAccount{
     public int getAccountNumber(){
         return accountNumber;
     }
-    public void deposit(double amount){
+    public void deposit(double amount) throws InvalidAmountException,Invalid{
         if(amount>0){
             balance+=amount;
             System.out.println("Amount deposited: "+amount);
         }
     }
-    public void withdraw(double amount){
+    public void withdraw(double amount) throws InvalidAmountException{
+        if(amount<=0)
+                throw new InvalidAmountException("Withdrawal amount must be greater than zero.");
+        if(amount>balance)
+                throw new InvalidAmountException("Insufficient Balance.");
+            {
         if(amount<=balance){
             balance-=amount;
             System.out.println("Amount withdrawn: "+amount);
@@ -47,7 +96,8 @@ abstract class BankAccount{
 class SavingsAccount extends BankAccount{
     private double interestRate=5.0;
 
-    public SavingsAccount(int accNo,String name,double balance,String email){
+    public SavingsAccount(int accNo,String name,double balance,String email) 
+    throws InvalidAccountNumberException,InvalidNameException,InvalidBalaneException,InvalidEmailException{
         super(accNo,name,balance,email);
     }
 
@@ -61,7 +111,7 @@ class SavingsAccount extends BankAccount{
 class CurrentAccount extends BankAccount{
     private double overdraftLimit=10000;
 
-    public CurrentAccount(int accNo,String name,double balance,String email){
+    public CurrentAccount(int accNo,String name,double balance,String email) throws InvalidAccountNumberException,InvalidNameException,InvalidBalanceException,InvalidEmailException{
         super(accNo,name,balance,email);
     }
     @Override
